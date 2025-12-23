@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Teleportasi - Bekasi ke Riau</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .location-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .location-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .location-text {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .energy-bar {
+            background: rgba(255, 255, 255, 0.3);
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .energy-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ade80 0%, #22c55e 100%);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .energy-text {
+            font-size: 0.85em;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-activate {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-activate.inactive {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+        }
+
+        .btn-teleport {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-teleport:disabled {
+            background: #d1d5db;
+            color: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-recharge {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: white;
+        }
+
+        .teleport-animation {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 3em;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .teleport-text {
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+            margin-top: 10px;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .disclaimer {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.8em;
+            margin-top: 30px;
+            line-height: 1.6;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-top: 10px;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-inactive {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌀 Portal Teleportasi</h1>
+        <p class="subtitle">Perjalanan Cepat Antar Dimensi 💫</p>
+
+        <div class="location-display">
+            <div class="location-label">📍 Lokasi Sekarang:</div>
+            <div class="location-text" id="locationText">Rumah Sasa, Bekasi</div>
+            <div class="status-badge status-inactive" id="statusBadge">○ Portal Nonaktif</div>
+            <div class="energy-bar">
+                <div class="energy-fill" id="energyFill" style="width: 100%"></div>
+            </div>
+            <div class="energy-text">⚡ Energy: <span id="energyText">100</span>%</div>
+        </div>
+
+        <button class="btn-activate inactive" id="btnActivate" onclick="togglePortal()">
+            Aktifkan Portal
+        </button>
+
+        <button class="btn-teleport" id="btnTeleport" onclick="teleport()" disabled>
+            ⚡ Mulai Teleportasi
+        </button>
+
+        <button class="btn-recharge" onclick="recharge()">
+            🔋 Recharge Energy
+        </button>
+
+        <div id="animationArea"></div>
+
+        <div class="disclaimer">
+            ⚠️ <strong>Catatan Penting:</strong> Pastikan energi portal selalu terisi penuh<br>
+            untuk perjalanan yang aman dan nyaman 💜
+        </div>
+    </div>
+
+    <script>
+        let isActive = false;
+        let energy = 100;
+        let currentLocation = 'Rumah Sasa, Bekasi';
+        let isTeleporting = false;
+
+        function updateUI() {
+            document.getElementById('locationText').textContent = currentLocation;
+            document.getElementById('energyText').textContent = energy;
+            document.getElementById('energyFill').style.width = energy + '%';
+            
+            const statusBadge = document.getElementById('statusBadge');
+            if (isActive) {
+                statusBadge.textContent = '✓ Portal Aktif';
+                statusBadge.className = 'status-badge status-active';
+            } else {
+                statusBadge.textContent = '○ Portal Nonaktif';
+                statusBadge.className = 'status-badge status-inactive';
+            }
+        }
+
+        function togglePortal() {
+            isActive = !isActive;
+            const btn = document.getElementById('btnActivate');
+            const teleportBtn = document.getElementById('btnTeleport');
+            
+            if (isActive) {
+                btn.textContent = '✓ Portal Aktif';
+                btn.classList.remove('inactive');
+                teleportBtn.disabled = false;
+            } else {
+                btn.textContent = 'Aktifkan Portal';
+                btn.classList.add('inactive');
+                teleportBtn.disabled = true;
+            }
+            
+            updateUI();
+        }
+
+        function teleport() {
+            if (!isActive || isTeleporting) {
+                return;
+            }
+            
+            if (energy < 20) {
+                alert('❌ Energy tidak cukup! Recharge dulu ya 😊');
+                return;
+            }
+
+            isTeleporting = true;
+            energy -= 20;
+            document.getElementById('btnTeleport').disabled = true;
+
+            // Show animation
+            document.getElementById('animationArea').innerHTML = '<div class="teleport-animation">🌀</div><div class="teleport-text">Membuka dimensi ruang-waktu...</div>';
+
+            updateUI();
+
+            setTimeout(function() {
+                // Clear animation
+                document.getElementById('animationArea').innerHTML = '';
+                
+                // Change location
+                if (currentLocation === 'Rumah Sasa, Bekasi') {
+                    currentLocation = 'Rumah Ryan Tersayang, Riau';
+                } else {
+                    currentLocation = 'Rumah Sasa, Bekasi';
+                }
+                
+                // Update UI first
+                updateUI();
+                
+                // Show notification after UI update
+                setTimeout(function() {
+                    if (currentLocation === 'Rumah Ryan Tersayang, Riau') {
+                        alert('💜 Sudah sampai! Jangan lupa cium ya sayang 😘');
+                    } else {
+                        alert('✨ Sudah sampai kembali di Bekasi!');
+                    }
+                }, 100);
+                
+                isTeleporting = false;
+                if (isActive) {
+                    document.getElementById('btnTeleport').disabled = false;
+                }
+            }, 2000);
+        }
+
+        function recharge() {
+            energy = 100;
+            updateUI();
+            
+            // Show quick feedback
+            const rechargeBtn = document.querySelector('.btn-recharge');
+            const originalText = rechargeBtn.textContent;
+            rechargeBtn.textContent = '✓ Energy Penuh!';
+            setTimeout(function() {
+                rechargeBtn.textContent = originalText;
+            }, 1000);
+        }
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
